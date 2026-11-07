@@ -1,0 +1,92 @@
+/* DropAllNight design tokens.
+   Direction: a night dispatch desk. Ink-tinted neutrals, one amber lamp accent,
+   colour only in the chart and on the route line. */
+:root {
+  color-scheme: dark;
+  --font-ui: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* ink ramp — dark */
+  --bg-deep: #07080d;
+  --bg: #0b0d14;
+  --surface: #11141c;
+  --surface-2: #171b25;
+  --raised: #1a1e28;
+  --raised-2: #232837;
+  --text: #eef0f5;
+  --text-2: #a3a9b8;
+  --text-3: #7a8296;
+  --hairline: rgba(238, 240, 245, 0.08);
+  --hairline-strong: rgba(238, 240, 245, 0.14);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.35);
+
+  /* the lamp */
+  --accent: #e2a33a;
+  --accent-ink: #f0b85a;      /* accent used as text on dark */
+  --accent-soft: rgba(226, 163, 58, 0.14);
+  --on-accent: #1a1304;
+
+  /* semantic, toned to sit in the palette */
+  --good: #4fae7a;
+  --good-soft: rgba(79, 174, 122, 0.14);
+  --warn: #d9a441;
+  --warn-soft: rgba(217, 164, 65, 0.14);
+  --bad: #d96b6b;
+  --bad-soft: rgba(217, 107, 107, 0.14);
+  --info: #6a93d6;
+  --info-soft: rgba(106, 147, 214, 0.14);
+
+  /* chart series (validated categorical slots, dark steps) */
+  --series-1: #3987e5;   /* revenue */
+  --series-2: #d95926;   /* unused here, kept for consistency */
+  --series-profit: #e2a33a;
+  --series-neutral: rgba(238, 240, 245, 0.18);
+
+  /* primary button on dark: off-white with dark text */
+  --btn-bg: #eef0f5;
+  --btn-fg: #0b0d14;
+  --btn-bg-hover: #ffffff;
+
+  --r-ctl: 8px;
+  --r-card: 12px;
+  --r-panel: 16px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --t-fast: 120ms;
+  --t-base: 180ms;
+  --sidebar-w: 248px;
+  --topbar-h: 56px;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-deep: #eceef3;
+  --bg: #f4f5f8;
+  --surface: #ffffff;
+  --surface-2: #f8f9fb;
+  --raised: #eef0f4;
+  --raised-2: #e3e6ec;
+  --text: #0f1219;
+  --text-2: #4b5363;
+  --text-3: #727b8c;
+  --hairline: rgba(15, 18, 25, 0.08);
+  --hairline-strong: rgba(15, 18, 25, 0.14);
+  --shadow: 0 1px 2px rgba(15, 18, 25, 0.06), 0 8px 24px rgba(15, 18, 25, 0.06);
+  --accent: #c7862a;
+  --accent-ink: #8a5a12;
+  --accent-soft: rgba(199, 134, 42, 0.14);
+  --on-accent: #1a1304;
+  --good: #1f8a52;
+  --good-soft: rgba(31, 138, 82, 0.12);
+  --warn: #a8761a;
+  --warn-soft: rgba(168, 118, 26, 0.12);
+  --bad: #b84b4b;
+  --bad-soft: rgba(184, 75, 75, 0.12);
+  --info: #2a62b8;
+  --info-soft: rgba(42, 98, 184, 0.12);
+  --series-1: #2a78d6;
+  --series-profit: #c7862a;
+  --series-neutral: rgba(15, 18, 25, 0.16);
+  --btn-bg: #0f1219;
+  --btn-fg: #ffffff;
+  --btn-bg-hover: #1f2430;
+}

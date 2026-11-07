@@ -1,0 +1,23 @@
+{
+  "name": "dropallnight",
+  "private": true,
+  "version": "0.1.0",
+  "description": "DropAllNight — server-driven automation for Amazon US → warehouse → Amazon UK dropshipping",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=apps/server & npm run dev --workspace=apps/web",
+    "dev:server": "npm run dev --workspace=apps/server",
+    "dev:web": "npm run dev --workspace=apps/web",
+    "dev:agent": "npm run dev --workspace=apps/agent",
+    "build": "npm run build --workspace=packages/shared && npm run build --workspace=apps/server && npm run build --workspace=apps/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:migrate": "npm run db:migrate --workspace=apps/server"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

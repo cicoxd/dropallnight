@@ -1,0 +1,39 @@
+appId: com.dropallnight.agent
+productName: DropAllNight
+copyright: DropAllNight
+directories:
+  output: release
+  buildResources: build
+asar: true
+compression: maximum
+files:
+  - dist/**/*
+  - package.json
+  - "!dist/**/*.map"
+  - "!**/node_modules/playwright-core/lib/vite/**"
+  - "!**/node_modules/playwright-core/lib/webpack/**"
+asarUnpack:
+  - "**/*.jsc"
+extraMetadata:
+  main: dist/main/index.js
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  artifactName: "DropAllNight-Setup-${version}.exe"
+nsis:
+  oneClick: true
+  perMachine: false
+  allowToChangeInstallationDirectory: false
+  deleteAppDataOnUninstall: false
+  shortcutName: DropAllNight
+mac:
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  category: public.app-category.utilities
+  artifactName: "DropAllNight-${version}-${arch}.dmg"
+linux:
+  target:
+    - AppImage
+publish: null

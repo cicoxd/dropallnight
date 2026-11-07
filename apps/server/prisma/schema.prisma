@@ -1,0 +1,246 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String         @id
+  email        String         @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  refreshTokens RefreshToken[]
+  memberships  StoreMember[]
+  auditLogs    AuditLog[]
+}
+
+model RefreshToken {
+  id         String    @id
+  userId     String
+  tokenHash  String    @unique
+  familyId   String
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  replacedBy String?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+}
+
+model Store {
+  id          String          @id
+  name        String
+  label       String
+  colorSeed   Int             @default(0)
+  marketplace String          @default("UK")
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  members     StoreMember[]
+  settings    StoreSettings?
+  agents      Agent[]
+  orders      Order[]
+  jobs        Job[]
+  threads     CustomerThread[]
+  returns     ReturnCase[]
+  mailCursors MailCursor[]
+  auditLogs   AuditLog[]
+}
+
+model StoreMember {
+  storeId   String
+  userId    String
+  role      String // owner | admin | viewer
+  createdAt DateTime @default(now())
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([storeId, userId])
+  @@index([userId])
+}
+
+model StoreSettings {
+  storeId                 String   @id
+  json                    String   @default("{}")
+  aiApiKeyEnc             String?
+  sellerMailPasswordEnc   String?
+  srMailPasswordEnc       String?
+  productCount            Int      @default(0)
+  updatedAt               DateTime @updatedAt
+  store                   Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+}
+
+model Agent {
+  id                String    @id
+  storeId           String
+  role              String // buyer | seller
+  name              String
+  machineId         String?
+  tokenHash         String?   @unique
+  pairingCodeHash   String?
+  pairingExpiresAt  DateTime?
+  version           String?
+  lastSeenAt        DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  store             Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId])
+}
+
+model Order {
+  id                   String       @id
+  storeId              String
+  ukOrderId            String
+  usOrderId            String?
+  asin                 String?
+  title                String?
+  quantity             Int?
+  status               String
+  stage                String?
+  stageNote            String?
+  flag                 String       @default("")
+  flagReason           String?
+  csNumber             String?
+  carrier              String?
+  deliverByUK          DateTime?
+  warehouseEta         DateTime?
+  warehouseArrivedAt   DateTime?
+  shippedAt            DateTime?
+  trackingNumber       String?
+  trackingUrl          String?
+  saleGBP              Float?
+  saleUSD              Float?
+  productCostUSD       Float?
+  srShippingGBP        Float?
+  srShippingUSD        Float?
+  warehouseShippingUSD Float?
+  feesUSD              Float?
+  profitUSD            Float?
+  fxRateGBPUSD         Float?
+  soldMailAt           DateTime
+  srMailAt             DateTime?
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+  store                Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  events               OrderEvent[]
+  jobs                 Job[]
+
+  @@unique([storeId, ukOrderId])
+  @@index([storeId, status])
+  @@index([storeId, createdAt])
+}
+
+model OrderEvent {
+  id        Int      @id @default(autoincrement())
+  orderId   String
+  at        DateTime @default(now())
+  kind      String
+  text      String
+  stage     String?
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+model Job {
+  id              String   @id
+  storeId         String
+  orderId         String?
+  threadId        String?
+  kind            String // purchase | send-reply | track
+  role            String // buyer | seller
+  status          String // queued | running | waiting | done | failed | stopped
+  stage           String?
+  note            String?
+  payload         String   @default("{}")
+  attempts        Int      @default(0)
+  lockedByAgentId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  store           Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  order           Order?   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, status])
+  @@index([orderId])
+}
+
+model CustomerThread {
+  id             String            @id
+  storeId        String
+  ukOrderId      String?
+  subject        String
+  kind           String?
+  status         String // open | drafted | sent | closed
+  lastInboundAt  DateTime
+  respondBy      DateTime?
+  draft          String?
+  draftReasoning String?
+  mailMessageId  String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  store          Store             @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  messages       CustomerMessage[]
+
+  @@index([storeId, status])
+  @@index([storeId, ukOrderId])
+}
+
+model CustomerMessage {
+  id        String         @id
+  threadId  String
+  direction String // in | out
+  author    String // customer | amazon | store | ai
+  body      String
+  at        DateTime       @default(now())
+  thread    CustomerThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([threadId])
+}
+
+model ReturnCase {
+  id           String    @id
+  storeId      String
+  ukOrderId    String
+  caseNumber   String?
+  status       String // authorised | arrived | refunded | closed
+  authorisedAt DateTime
+  arrivedAt    DateTime?
+  note         String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  store        Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, status])
+}
+
+model MailCursor {
+  storeId   String
+  mailbox   String // seller | sellerRunning
+  lastUid   Int      @default(0)
+  uidValidity Int    @default(0)
+  updatedAt DateTime @updatedAt
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@id([storeId, mailbox])
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  at        DateTime @default(now())
+  userId    String?
+  storeId   String?
+  action    String
+  detail    String   @default("{}")
+  ip        String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  store     Store?   @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, at])
+}

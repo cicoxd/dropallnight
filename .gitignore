@@ -1,0 +1,13 @@
+node_modules/
+dist/
+build/
+release/
+*.log
+.env
+.env.*
+!.env.example
+apps/server/prisma/*.db
+apps/server/prisma/*.db-journal
+apps/server/data/
+.DS_Store
+unslop/
