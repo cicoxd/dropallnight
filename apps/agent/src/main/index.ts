@@ -67,9 +67,13 @@ function log(level: 'info' | 'warn' | 'error', text: string): void {
 function createWindow(): void {
   Menu.setApplicationMenu(null);
   win = new BrowserWindow({
+    // Content size, so the Windows title bar does not eat into the layout.
+    useContentSize: true,
     width: 720,
-    height: 480,
-    resizable: false,
+    height: 560,
+    minWidth: 600,
+    minHeight: 480,
+    resizable: true,
     maximizable: false,
     fullscreenable: false,
     autoHideMenuBar: true,
